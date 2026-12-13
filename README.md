@@ -45,6 +45,16 @@ audio are checked in.
 GNU make 4.3 or newer is required (the sprite-atlas rule is a grouped target).
 The make shipped with devkitPro qualifies.
 
+## Automated builds
+
+Every push to `master` builds the game in GitHub Actions with the
+`devkitpro/devkitarm` container and publishes the result as a release tagged
+`build-<run number>`, marked latest.  Each release carries
+`Swappy-Bird.3dsx`, `Swappy-Bird.smdh`, a `Swappy-Bird-3ds.zip` holding both,
+and `SHA256SUMS.txt` with their checksums.  The workflow lives in
+`.github/workflows/build-and-release.yml`; its container tag is pinned, so bump
+`devkitpro/devkitarm:20260610` to move to a newer toolchain.
+
 ## Controls
 
 | Input | Action |
