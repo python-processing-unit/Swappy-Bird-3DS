@@ -86,7 +86,7 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: Build ${{ github.run_number }} (${{ steps.meta.outputs.short_sha }})
+          name: Build ${{ github.sha }}
           make_latest: true
           fail_on_unmatched_files: true
           files: |
