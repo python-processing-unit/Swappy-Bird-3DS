@@ -2,7 +2,7 @@
 
 A C rewrite of [Swappy Bird](https://github.com/python-processing-unit/Swappy-Bird) for the
 Nintendo 3DS, built with devkitPro, libctru and citro2d.  The original is a
-pygame Flappy Bird variant with a 1000x600 playfield, randomised bookshelf
+pygame Flappy Bird variant with a 1000x600 playfield, randomized bookshelf
 pipes, a speed ramp, screen-flip curses and keyboard cheat codes.  All of that
 is preserved here.
 
