@@ -33,13 +33,23 @@ jobs:
 
       - name: Read the commit metadata
         id: meta
+        # No git here on purpose: checkout only registers the workspace as a
+        # safe.directory for the checkout step itself, so git commands from a
+        # later step run as root on a tree owned by another uid and abort with
+        # "dubious ownership" (exit 128).  The runner env and the push payload
+        # carry the same information without touching the repository.
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          echo "short_sha=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+          NL='
+          '
           {
+            echo "short_sha=$(printf '%s' "$GITHUB_SHA" | cut -c1-7)"
             echo 'subject<<RELEASE_SUBJECT'
-            git log -1 --pretty=%s
+            echo "${COMMIT_MESSAGE%%"$NL"*}"
             echo 'RELEASE_SUBJECT'
           } >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
 
       - name: Build
         run: make -j"$(nproc)"
