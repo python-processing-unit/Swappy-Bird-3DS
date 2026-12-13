@@ -1,0 +1,101 @@
+name: Build and Release
+
+# Every push to master builds the game with devkitPro and publishes the result
+# as a GitHub release, tagged build-<run number>.  The same files are also kept
+# as a workflow artifact for the repository's default retention period.
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build ROM and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      # Dated devkitPro tag so release builds stay reproducible.  Bump the tag
+      # to pick up a newer devkitARM/libctru/tex3ds.
+      image: devkitpro/devkitarm:20260610
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Show the toolchain
+        run: |
+          make --version | head -n 1
+          arm-none-eabi-gcc --version | head -n 1
+          echo "tex3ds: $(command -v tex3ds || echo MISSING)"
+
+      - name: Read the commit metadata
+        id: meta
+        run: |
+          echo "short_sha=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+          {
+            echo 'subject<<RELEASE_SUBJECT'
+            git log -1 --pretty=%s
+            echo 'RELEASE_SUBJECT'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: make -j"$(nproc)"
+
+      - name: Check the build outputs
+        run: |
+          for f in Swappy-Bird.3dsx Swappy-Bird.smdh; do
+            if [ ! -s "$f" ]; then
+              echo "::error::expected build output '$f' is missing or empty"
+              exit 1
+            fi
+            ls -l "$f"
+          done
+
+      - name: Package the ROM
+        run: |
+          zip -9 Swappy-Bird-3ds.zip Swappy-Bird.3dsx Swappy-Bird.smdh
+          sha256sum Swappy-Bird.3dsx Swappy-Bird.smdh Swappy-Bird-3ds.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload the build as a workflow artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Swappy-Bird-3ds-build-${{ github.run_number }}
+          path: |
+            Swappy-Bird.3dsx
+            Swappy-Bird.smdh
+            Swappy-Bird-3ds.zip
+            SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish the GitHub release
+        uses: softprops/action-gh-release@v3.0.6
+        with:
+          tag_name: build-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Build ${{ github.run_number }} (${{ steps.meta.outputs.short_sha }})
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            Swappy-Bird.3dsx
+            Swappy-Bird.smdh
+            Swappy-Bird-3ds.zip
+            SHA256SUMS.txt
+          body: |
+            Automated build of `${{ steps.meta.outputs.short_sha }}` from `${{ github.ref_name }}`.
+
+            ${{ steps.meta.outputs.subject }}
+
+            **Commit:** https://github.com/${{ github.repository }}/commit/${{ github.sha }}
+            **Workflow run:** https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            ### Install
+
+            1. Download `Swappy-Bird-3ds.zip`, or the loose `.3dsx` and `.smdh`.
+            2. Copy `Swappy-Bird.3dsx` to `sdmc:/3ds/` on the SD card.
+            3. Launch it from the Homebrew Launcher.
+
+            `SHA256SUMS.txt` lists the checksums of every attached file.
