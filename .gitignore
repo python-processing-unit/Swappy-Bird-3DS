@@ -1,0 +1,16 @@
+# Build outputs
+build/
+*.elf
+*.3dsx
+*.smdh
+*.cia
+romfs/gfx/
+
+# Host test save data
+host_save/
+__pycache__/
+*.pyc
+
+# Editors / OS
+.vscode/
+.DS_Store
