@@ -71,6 +71,8 @@ has no hardware keyboard, so press Y and enter one of these codes in the
 software keyboard.  Matching is case-insensitive and looks anywhere in the
 typed string.
 
+**Warning: spoilers ahead**
+
 | Code | Effect |
 | --- | --- |
 | `FAST` | Game speed 35 and a 120px pipe gap |
