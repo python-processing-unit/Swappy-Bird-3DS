@@ -76,7 +76,7 @@ typed string.
 | Code | Effect |
 | --- | --- |
 | `FAST` | Game speed 35 and a 120px pipe gap |
-| `MONO` | Grayscale rendering (implemented with citro2d's luma tint) |
+| `MONO` | Grayscale (monochrome) rendering (implemented with citro2d's luma tint) |
 | `POTATO` | Potato bird, potato start art, and a potato title |
 
 Cheats are cleared when a round ends, matching the Python version, which
