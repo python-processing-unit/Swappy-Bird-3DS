@@ -244,7 +244,7 @@ console or emulator.
 `sim.c` does not include any 3DS headers, which keeps the gameplay testable on
 a desktop.
 
-## Credits and licences
+## Credits and licenses
 
 Swappy Bird is released under the Unlicense and is derived from a game under
 the MIT license.  The original code is copyright (c) 2019 Leonardo Marques;
